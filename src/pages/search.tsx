@@ -111,7 +111,7 @@ export default function SearchPage() {
         <h1 className="text-2xl font-semibold">Search movies</h1>
       </div>
       <form onSubmit={doSearch} className="flex flex-col gap-4 mb-8 md:flex-row md:items-end">
-        <div className="flex-1 flex flex-col gap-2">
+        <div className="flex-1 flex flex-col gap-4">
           <div className="flex w-full max-w-2xl items-center">
             <div className="input flex-1 flex items-center gap-2 border-r-0 rounded-tr-none rounded-br-none">
               <input
