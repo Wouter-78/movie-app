@@ -1,6 +1,5 @@
 // pages/index.tsx
 import type { GetStaticProps, InferGetStaticPropsType } from 'next';
-import Link from 'next/link';
 import MovieCard from '@/components/MovieCard';
 import { fetchMovieById } from '@/lib/omdbClient';
 import { Movie } from '@/types/movie';
@@ -19,7 +18,7 @@ export default function Home({ movies }: HomeProps) {
 
       {movies.length === 0 ? (
         <p className="rounded border border-amber-200 bg-amber-50 p-4 text-amber-900">
-          We could not load the featured movies. Please try again later.
+          Featured movies are unavailable. Try again soon.
         </p>
       ) : (
         <div className="grid gap-6 md:grid-cols-2">

@@ -11,11 +11,11 @@ export default function Layout({ children }: PropsWithChildren) {
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
-      <header className="border-b bg-white/60 backdrop-blur supports-[backdrop-filter]:bg-white/40">
+    <div className="min-h-screen">
+      <header className="border-b bg-base-300">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4">
-          <Link href="/" className="text-xl font-semibold">
-            Movie Explorer
+          <Link href="/" className="text-2xl font-semibold">
+            🎬 Movie Explorer
           </Link>
           <nav className="flex gap-4 text-sm font-medium">
             {NAV_LINKS.map((link) => {
@@ -24,7 +24,7 @@ export default function Layout({ children }: PropsWithChildren) {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={isActive ? 'text-blue-600' : 'text-gray-600'}
+                  className={isActive ? 'btn btn-primary' : 'btn btn-ghost'}
                 >
                   {link.label}
                 </Link>

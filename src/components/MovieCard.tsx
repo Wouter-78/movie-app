@@ -3,12 +3,14 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { Movie } from '@/types/movie';
 import { commaListToArray } from '@/utils/commaListToArray';
+import { PlotMode } from '@/types/plot'; // shared type
 
 type MovieCardVariant = 'default' | 'featured';
 
 interface MovieCardProps {
   movie: Movie;
   variant?: MovieCardVariant;
+  plotMode?: PlotMode; // 'short' | 'full'
 }
 
 interface InfoListProps {
@@ -33,12 +35,15 @@ function InfoList({ label, value }: InfoListProps) {
   );
 }
 
-export default function MovieCard({ movie, variant = 'default' }: MovieCardProps) {
+export default function MovieCard({
+  movie,
+  variant = 'default',
+  plotMode = 'short',
+}: MovieCardProps) {
   const [posterSrc, setPosterSrc] = useState<string>(
     movie.Poster !== 'N/A' ? movie.Poster : '/no-poster.png'
   );
   const [expanded, setExpanded] = useState<boolean>(false);
-  const [fullPlot, setFullPlot] = useState<string | null>(null);
   const [loadingPlot, setLoadingPlot] = useState<boolean>(false);
 
   if (movie.Response === 'False') {
@@ -49,36 +54,33 @@ export default function MovieCard({ movie, variant = 'default' }: MovieCardProps
     movie.Plot && movie.Plot.trim().length
       ? movie.Plot
       : 'No plot information available.';
-  const shouldTruncate = variant === 'default' && basePlot.length > 200;
+
+  // Truncate only when plotMode === 'full' and in default variant
+  const shouldTruncate =
+    plotMode === 'full' && variant === 'default' && basePlot.length > 200;
+
   const collapsedPlot = shouldTruncate ? `${basePlot.slice(0, 200)}…` : basePlot;
+
+  // If expanded, show full basePlot; otherwise show collapsed
   const displayedPlot =
     variant === 'featured'
       ? basePlot
-      : expanded && fullPlot
-      ? fullPlot
       : expanded
       ? basePlot
       : collapsedPlot;
 
-  async function handleExpand() {
+  // Only toggle expand/collapse; no extra fetch needed in full mode
+  function handleExpand() {
     if (expanded) return;
     setExpanded(true);
-
-    if (fullPlot || !movie.imdbID) return;
-
-    try {
-      setLoadingPlot(true);
-      const res = await fetch(`/api/omdb?i=${movie.imdbID}&plot=full`);
-      const data = await res.json();
-      setFullPlot(data.Plot || basePlot);
-    } finally {
-      setLoadingPlot(false);
-    }
   }
 
   function handleCollapse() {
     setExpanded(false);
   }
+
+  // Show "Read more" only if our collapsedPlot is actually shorter than basePlot
+  const canReadMore = plotMode === 'full' && shouldTruncate && !expanded;
 
   const listFields = [
     { label: 'Genre', value: movie.Genre },
@@ -87,29 +89,32 @@ export default function MovieCard({ movie, variant = 'default' }: MovieCardProps
     { label: 'Writer', value: movie.Writer },
   ];
 
+  const cardClasses = 'card lg:card-side bg-neutral shadow-xl h-full';
+
   return (
-    <article className="border rounded p-4 flex flex-col gap-4 sm:flex-row h-full">
-      <div className="mx-auto w-full max-w-xs sm:mx-0 sm:w-auto">
+    <article className={cardClasses}>
+      <figure className="w-full lg:w-48 shrink-0">
         <Image
           src={posterSrc}
           alt={`Poster for ${movie.Title}`}
           width={300}
-          height={300}
-          className="h-64 w-full rounded object-cover sm:h-64 sm:w-64"
-          sizes="(min-width: 640px) 256px, 100vw"
+          height={450}
+          className="h-64 w-full object-cover lg:h-full"
+          sizes="(min-width: 1024px) 256px, (min-width: 640px) 50vw, 100vw"
           priority={variant === 'featured'}
           onError={() => setPosterSrc('/no-poster.png')}
         />
-      </div>
+      </figure>
 
-      <div className="flex-1 space-y-3">
-        <h2 className="text-xl font-bold">
+      <div className="card-body space-y-3">
+        <h2 className="card-title text-xl font-bold">
           {movie.Title}{' '}
           <span className="text-sm text-gray-500">({movie.Year})</span>
         </h2>
+
         {variant === 'default' && (
           <>
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-gray-500 grow-0">
               {movie.Type} • {movie.Year} • Rated: {movie.Rated || 'N/A'}
             </p>
 
@@ -121,24 +126,24 @@ export default function MovieCard({ movie, variant = 'default' }: MovieCardProps
 
         <div className="mt-2 text-sm">
           <strong>Plot:</strong>
-          <p className="mt-1">
+          <p className="mt-1 grow-0">
             {loadingPlot ? (
-              <span className="text-gray-500">Loading full plot…</span>
+              <p className="loading loading-spinner text-secondary"></p>
             ) : (
               <>
                 {displayedPlot}
-                {variant === 'default' && shouldTruncate && !expanded && (
+                {variant === 'default' && canReadMore && (
                   <button
                     onClick={handleExpand}
-                    className="ml-2 text-blue-600 underline text-sm"
+                    className="ml-2 text-primary underline text-sm cursor-pointer"
                   >
                     Read more
                   </button>
                 )}
-                {variant === 'default' && expanded && shouldTruncate && (
+                {variant === 'default' && plotMode === 'full' && shouldTruncate && expanded && (
                   <button
                     onClick={handleCollapse}
-                    className="ml-2 text-blue-600 underline text-sm"
+                    className="ml-2 text-primary underline text-sm cursor-pointer"
                   >
                     Read less
                   </button>
@@ -148,7 +153,7 @@ export default function MovieCard({ movie, variant = 'default' }: MovieCardProps
           </p>
         </div>
 
-        <div className="mt-2 text-sm text-gray-700">
+        <div className="mt-2 text-sm text-gray-500">
           <strong>Awards:</strong> {movie.Awards || 'N/A'}
         </div>
       </div>
