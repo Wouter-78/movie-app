@@ -44,7 +44,6 @@ export default function MovieCard({
     movie.Poster !== 'N/A' ? movie.Poster : '/no-poster.png'
   );
   const [expanded, setExpanded] = useState<boolean>(false);
-  const [loadingPlot, setLoadingPlot] = useState<boolean>(false);
 
   if (movie.Response === 'False') {
     return null;
@@ -69,7 +68,6 @@ export default function MovieCard({
       ? basePlot
       : collapsedPlot;
 
-  // Only toggle expand/collapse; no extra fetch needed in full mode
   function handleExpand() {
     if (expanded) return;
     setExpanded(true);
@@ -127,28 +125,22 @@ export default function MovieCard({
         <div className="mt-2 text-sm">
           <strong>Plot:</strong>
           <p className="mt-1 grow-0">
-            {loadingPlot ? (
-              <p className="loading loading-spinner text-secondary"></p>
-            ) : (
-              <>
-                {displayedPlot}
-                {variant === 'default' && canReadMore && (
-                  <button
-                    onClick={handleExpand}
-                    className="ml-2 text-primary underline text-sm cursor-pointer"
-                  >
-                    Read more
-                  </button>
-                )}
-                {variant === 'default' && plotMode === 'full' && shouldTruncate && expanded && (
-                  <button
-                    onClick={handleCollapse}
-                    className="ml-2 text-primary underline text-sm cursor-pointer"
-                  >
-                    Read less
-                  </button>
-                )}
-              </>
+            {displayedPlot}
+            {variant === 'default' && canReadMore && (
+              <button
+                onClick={handleExpand}
+                className="ml-2 text-primary underline text-sm cursor-pointer"
+              >
+                Read more
+              </button>
+            )}
+            {variant === 'default' && plotMode === 'full' && shouldTruncate && expanded && (
+              <button
+                onClick={handleCollapse}
+                className="ml-2 text-primary underline text-sm cursor-pointer"
+              >
+                Read less
+              </button>
             )}
           </p>
         </div>
