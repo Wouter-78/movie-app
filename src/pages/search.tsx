@@ -57,7 +57,7 @@ export default function SearchPage() {
         ).then((r) => r.json());
 
         if (sRes.Response === 'True' && sRes.Search?.length) {
-          const topResults = sRes.Search.slice(0, 6);
+          const topResults = sRes.Search.slice(0, 5);
           const ids = topResults.map((hit) => hit.imdbID);
           setLastIds(ids);
 
