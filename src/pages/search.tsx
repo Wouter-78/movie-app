@@ -113,7 +113,7 @@ export default function SearchPage() {
       <form onSubmit={doSearch} className="flex flex-col gap-4 mb-8 md:flex-row md:items-end">
         <div className="flex-1 flex flex-col gap-4">
           <div className="flex w-full max-w-2xl items-center">
-            <div className="input flex-1 flex items-center gap-2 border-r-0 rounded-tr-none rounded-br-none">
+            <div className="flex-1 flex items-center gap-2">
               <input
                 id="search-query"
                 type="search"
@@ -121,7 +121,7 @@ export default function SearchPage() {
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search by title"
                 minLength={2}
-                className="grow focus:outline-none"
+                className="input grow focus:outline-none border-r-0 rounded-tr-none rounded-br-none"
               />
             </div>
             <button
